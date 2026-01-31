@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор экономии: Гибрид vs Бензин</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #2c8c3f 0%, #1a5c27 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .result-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5eb;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2c8c3f;
+        }
+        
+        .info-text {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #calculate-btn {
+            background-color: #2c8c3f;
+            color: white;
+        }
+        
+        #calculate-btn:hover {
+            background-color: #247333;
+        }
+        
+        #reset-btn {
+            background-color: #f1f2f6;
+            color: #333;
+        }
+        
+        #reset-btn:hover {
+            background-color: #e4e5e9;
+        }
+        
+        .result-box {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2c8c3f;
+        }
+        
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .result-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c8c3f;
+        }
+        
+        .result-unit {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-left: 5px;
+        }
+        
+        .result-details {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .chart-container {
+            margin-top: 25px;
+            height: 250px;
+            position: relative;
+        }
+        
+        .bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .bar-label {
+            width: 100px;
+            font-size: 14px;
+        }
+        
+        .bar-value {
+            flex: 1;
+            height: 30px;
+            background-color: #e1e5eb;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .bar-fill.ice {
+            background-color: #e74c3c;
+        }
+        
+        .bar-fill.hybrid {
+            background-color: #2c8c3f;
+        }
+        
+        .bar-percent {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .eco-result {
+            background-color: #e8f5e9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .eco-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .eco-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c8c3f;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e1e5eb;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 Калькулятор экономии: Гибрид vs Бензин</h1>
+        <p class="subtitle">Исследовательский проект «Гибридная силовая установка: экономия и экология»</p>
+        <p class="subtitle">Ученик 9 класса физико-математического лицея</p>
+    </div>
+    
+    <div class="container">
+        <div class="input-section">
+            <h2 style="color: #2c3e50; margin-bottom: 20px;">Введите параметры</h2>
+            
+            <div class="input-group">
+                <label for="annualMileage">Годовой пробег (км)</label>
+                <input type="number" id="annualMileage" min="1000" max="100000" step="500" value="15000">
+                <p class="info-text">Среднестатистический пробег автомобиля в России: 15,000-20,000 км/год</p>
+            </div>
+            
+            <div class="input-group">
+                <label for="fuelPrice">Цена бензина (₽/литр)</label>
+                <input type="number" id="fuelPrice" min="30" max="100" step="0.1" value="55">
+                <p class="info-text">Средняя цена бензина АИ-95 в 2024 году</p>
+            </div>
+            
+            <div class="input-group">
+                <label for="cityRatio">Доля городского цикла (%)</label>
+                <input type="range" id="cityRatio" min="0" max="100" step="5" value="60">
+                <p class="info-text" id="cityRatioValue">60% - город, 40% - трасса</p>
+            </div>
+            
+            <div class="input-group">
+                <label for="carType">Тип гибрида</label>
+                <select id="carType">
+                    <option value="full">Полный гибрид (Toyota Hybrid Synergy Drive)</option>
+                    <option value="mild">Мягкий гибрид (Mild Hybrid)</option>
+                    <option value="plugin">Подключаемый гибрид (PHEV)</option>
+                </select>
+                <p class="info-text">Разные типы гибридов обеспечивают разную экономию топлива</p>
+            </div>
+            
+            <div class="button-group">
+                <button id="calculate-btn">🔄 Рассчитать экономию</button>
+                <button id="reset-btn">🗑️ Сбросить</button>
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <h2 style="color: #2c3e50; margin-bottom: 20px;">Результаты расчёта</h2>
+            
+            <div class="result-box">
+                <div class="result-title">Годовая экономия на топливе</div>
+                <div class="result-value" id="fuelSaving">0</div>
+                <span class="result-unit">рублей</span>
+                <p class="result-details" id="fuelDetails">...</p>
+            </div>
+            
+            <div class="result-box">
+                <div class="result-title">Снижение выбросов CO₂</div>
+                <div class="result-value" id="co2Saving">0</div>
+                <span class="result-unit">кг в год</span>
+                <p class="result-details" id="co2Details">...</p>
+            </div>
+            
+            <div class="chart-container">
+                <div class="result-title">Сравнение расхода топлива</div>
+                <div class="bar">
+                    <div class="bar-label">ДВС:</div>
+                    <div class="bar-value">
+                        <div class="bar-fill ice" id="ice-bar" style="width: 70%">
+                            <span class="bar-percent" id="ice-percent">8.5 л/100км</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bar">
+                    <div class="bar-label">Гибрид:</div>
+                    <div class="bar-value">
+                        <div class="bar-fill hybrid" id="hybrid-bar" style="width: 50%">
+                            <span class="bar-percent" id="hybrid-percent">5.0 л/100км</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="info-text">Расход приведен к стандартным условиям (смешанный цикл)</p>
+            </div>
+            
+            <div class="eco-result">
+                <div class="eco-title">Экологический эффект</div>
+                <div class="eco-value" id="treesEquivalent">0</div>
+                <span class="result-unit">деревьев</span>
+                <p class="result-details">Эквивалентное количество деревьев, необходимых для поглощения сэкономленного CO₂ за год</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>© 2024 Исследовательский проект «Гибридная силовая установка: экономия и экология»</p>
+        <p>Расчёты основаны на данных EPA (Агентство по охране окружающей среды США) и реальных тестах гибридных автомобилей</p>
+        <p>Для корректной работы калькулятора необходим JavaScript</p>
+    </div>
+
+    <script>
+        // Начальные значения
+        const defaultValues = {
+            annualMileage: 15000,
+            fuelPrice: 55,
+            cityRatio: 60,
+            carType: 'full'
+        };
+        
+        // Коэффициенты экономии для разных типов гибридов
+        const efficiencyFactors = {
+            'full': { city: 0.40, highway: 0.05, name: 'Полный гибрид' },
+            'mild': { city: 0.20, highway: 0.03, name: 'Мягкий гибрид' },
+            'plugin': { city: 0.60, highway: 0.10, name: 'Подключаемый гибрид' }
+        };
+        
+        // Базовые показатели (средний седан 1.6-1.8 л)
+        const baseConsumption = {
+            ice_city: 8.5,    // л/100км для ДВС в городе
+            ice_highway: 6.0, // л/100км для ДВС на трассе
+            hybrid_city: 4.5, // л/100км для гибрида в городе
+            hybrid_highway: 5.8 // л/100км для гибрида на трассе
+        };
+        
+        // Эмиссия CO2 (2.31 кг CO2 на литр бензина)
+        const co2PerLiter = 2.31;
+        
+        // Одно дерево поглощает примерно 21.8 кг CO2 в год
+        const co2PerTree = 21.8;
+        
+        // Элементы DOM
+        const annualMileageInput = document.getElementById('annualMileage');
+        const fuelPriceInput = document.getElementById('fuelPrice');
+        const cityRatioInput = document.getElementById('cityRatio');
+        const cityRatioValue = document.getElementById('cityRatioValue');
+        const carTypeSelect = document.getElementById('carType');
+        
+        // Кнопки
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // Элементы для вывода результатов
+        const fuelSavingElement = document.getElementById('fuelSaving');
+        const fuelDetailsElement = document.getElementById('fuelDetails');
+        const co2SavingElement = document.getElementById('co2Saving');
+        const co2DetailsElement = document.getElementById('co2Details');
+        const treesEquivalentElement = document.getElementById('treesEquivalent');
+        
+        // Элементы графиков
+        const iceBar = document.getElementById('ice-bar');
+        const icePercent = document.getElementById('ice-percent');
+        const hybridBar = document.getElementById('hybrid-bar');
+        const hybridPercent = document.getElementById('hybrid-percent');
+        
+        // Обновление значения ползунка
+        cityRatioInput.addEventListener('input', function() {
+            const cityPercent = this.value;
+            const highwayPercent = 100 - cityPercent;
+            cityRatioValue.textContent = `${cityPercent}% - город, ${highwayPercent}% - трасса`;
+        });
+        
+        // Функция расчета
+        function calculateSavings() {
+            // Получаем значения из полей ввода
+            const annualMileage = parseFloat(annualMileageInput.value);
+            const fuelPrice = parseFloat(fuelPriceInput.value);
+            const cityRatio = parseFloat(cityRatioInput.value) / 100;
+            const highwayRatio = 1 - cityRatio;
+            const carType = carTypeSelect.value;
+            
+            // Получаем коэффициенты для выбранного типа гибрида
+            const factors = efficiencyFactors[carType];
+            
+            // Расчет потребления для ДВС (средневзвешенное)
+            const iceConsumption = (baseConsumption.ice_city * cityRatio) + 
+                                  (baseConsumption.ice_highway * highwayRatio);
+            
+            // Расчет потребления для гибрида с учетом типа
+            const hybridCityConsumption = baseConsumption.hybrid_city * (1 - factors.city);
+            const hybridHighwayConsumption = baseConsumption.hybrid_highway * (1 - factors.highway);
+            const hybridConsumption = (hybridCityConsumption * cityRatio) + 
+                                     (hybridHighwayConsumption * highwayRatio);
+            
+            // Годовой расход топлива
+            const iceAnnualFuel = (annualMileage / 100) * iceConsumption;
+            const hybridAnnualFuel = (annualMileage / 100) * hybridConsumption;
+            
+            // Экономия топлива
+            const fuelSaved = iceAnnualFuel - hybridAnnualFuel;
+            const moneySaved = fuelSaved * fuelPrice;
+            
+            // Снижение выбросов CO2
+            const co2Saved = fuelSaved * co2PerLiter;
+            const treesEquivalent = Math.round(co2Saved / co2PerTree);
+            
+            // Обновление результатов
+            fuelSavingElement.textContent = Math.round(moneySaved).toLocaleString('ru-RU');
+            fuelDetailsElement.textContent = `ДВС: ${iceAnnualFuel.toFixed(1)} л/год (${(iceAnnualFuel * fuelPrice).toLocaleString('ru-RU')} ₽) | Гибрид: ${hybridAnnualFuel.toFixed(1)} л/год (${(hybridAnnualFuel * fuelPrice).toLocaleString('ru-RU')} ₽)`;
+            
+            co2SavingElement.textContent = Math.round(co2Saved);
+            co2DetailsElement.textContent = `ДВС: ${Math.round(iceAnnualFuel * co2PerLiter)} кг CO₂/год | Гибрид: ${Math.round(hybridAnnualFuel * co2PerLiter)} кг CO₂/год`;
+            
+            treesEquivalentElement.textContent = treesEquivalent;
+            
+            // Обновление графиков
+            const icePercentValue = Math.round(iceConsumption * 10);
+            const hybridPercentValue = Math.round(hybridConsumption * 10);
+            
+            iceBar.style.width = `${icePercentValue}%`;
+            icePercent.textContent = `${iceConsumption.toFixed(1)} л/100км`;
+            
+            hybridBar.style.width = `${hybridPercentValue}%`;
+            hybridPercent.textContent = `${hybridConsumption.toFixed(1)} л/100км`;
+        }
+        
+        // Функция сброса
+        function resetCalculator() {
+            annualMileageInput.value = defaultValues.annualMileage;
+            fuelPriceInput.value = defaultValues.fuelPrice;
+            cityRatioInput.value = defaultValues.cityRatio;
+            carTypeSelect.value = defaultValues.carType;
+            
+            cityRatioValue.textContent = '60% - город, 40% - трасса';
+            
+            // Сброс результатов
+            fuelSavingElement.textContent = '0';
+            fuelDetailsElement.textContent = 'Введите параметры и нажмите "Рассчитать"';
+            co2SavingElement.textContent = '0';
+            co2DetailsElement.textContent = 'Введите параметры и нажмите "Рассчитать"';
+            treesEquivalentElement.textContent = '0';
+            
+            iceBar.style.width = '70%';
+            icePercent.textContent = '8.5 л/100км';
+            hybridBar.style.width = '50%';
+            hybridPercent.textContent = '5.0 л/100км';
+        }
+        
+        // Назначение обработчиков событий
+        calculateBtn.addEventListener('click', calculateSavings);
+        resetBtn.addEventListener('click', resetCalculator);
+        
+        // Автоматический расчет при изменении значений
+        annualMileageInput.addEventListener('change', calculateSavings);
+        fuelPriceInput.addEventListener('change', calculateSavings);
+        cityRatioInput.addEventListener('change', calculateSavings);
+        carTypeSelect.addEventListener('change', calculateSavings);
+        
+        // Первоначальный расчет при загрузке
+        window.addEventListener('load', function() {
+            calculateSavings();
+        });
+    </script>
+</body>
+</html>
